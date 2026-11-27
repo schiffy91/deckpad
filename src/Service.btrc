@@ -1,8 +1,6 @@
-import Library.Console;
-import Library.FileSystem;
-import Library.Network;
-import Library.Timer;
-import Library.Vector;
+import Library.System.Terminal.Console;
+import Library.System.FileSystem;
+import Library.Net.Sockets;
 import ./Controller.btrc;
 import ./Link.btrc;
 
@@ -75,7 +73,7 @@ class ControllerService {
             } catch (string error) { Console.error(f"deckpad: no {link.name()} link: {error}"); }
         }
         self.links = up;
-        if (up.len == 0) { throw "No link to serve the controller on"; }
+        if (up.length == 0) { throw "No link to serve the controller on"; }
     }
 
     public void close() {
@@ -107,7 +105,7 @@ class ControllerService {
 
     private void arbitrate() {
         if (self.holder >= 0 && !self.links.get(self.holder).attached()) { self.letGo(); }
-        for (int index = 0; index < self.links.len && self.holder < 0; index++) {
+        for (int index = 0; index < self.links.length && self.holder < 0; index++) {
             if (!self.links.get(index).attached()) { continue; }
             self.holder = index;
             self.retryAt = 0LL;

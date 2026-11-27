@@ -1,15 +1,12 @@
-import Library.Bytes;
-import Library.CLI;
+import Library.System.CLI;
 import Library.Crypto;
-import Library.FileSystem;
-import Library.Network;
-import Library.Process;
-import Library.Strings;
+import Library.System.FileSystem;
+import Library.Net.Sockets;
+import Library.System.Process;
+import Library.Core.Text.Strings;
 import Library.Testing;
-import Library.Timer;
-import Library.USB.USBDescriptors;
-import Library.USB.USBIP;
-import Library.Vector;
+import Library.Hardware.USB.USBDescriptors;
+import Library.Hardware.USB.USBIP;
 import deckpad.DesktopInput;
 import deckpad.Control;
 import deckpad.Host;
@@ -154,10 +151,10 @@ class DeckpadServerTests {
         Expect.isTrue(status.contains("\"name\": \"network\"") && status.contains("listening on 127.0.0.1") && status.contains("\"open\": false") && status.contains("\"trusted\": []"));
 
         // Pairing: refused while the window is shut, then granted, then remembered.
-        Expect.isTrue(desk.pairingRefusal().contains("not paired") && desk.trusted.count() == 0);
+        Expect.isTrue(desk.pairingRefusal().contains("not paired") && desk.trusted.length == 0);
         Expect.contains(desk.refusal(), "not a paired controller");
         Expect.contains(DeckpadServerTests.control("POST", "/pairing/open?seconds=30", "", controlPort, runtime), "open for 30");
-        Expect.isTrue(desk.pairingRefusal().isEmpty() && desk.trusted.count() == 1);
+        Expect.isTrue(desk.pairingRefusal().isEmpty() && desk.trusted.length == 1);
         status = DeckpadServerTests.control("GET", "/status", "", controlPort, runtime);
         Expect.isTrue(status.contains("\"label\": \"the desk\"") && status.contains("\"host\": \"the desk\"") && !status.contains("\"code\": \"\""));
         Expect.contains(DeckpadServerTests.control("POST", "/pairing/close", "", controlPort, runtime), "closed");
@@ -233,7 +230,7 @@ class DeckpadServerTests {
 
 int main(int argc, char** argv) {
     var args = CLIArgs(argc, argv);
-    Expect.intEq(args.count(), 1);
+    Expect.intEq(args.length, 1);
     DeckpadServerTests.run(args.get(0), 32417, 32418);
     print("PASS: deckpad pairing, encrypted attach, enumeration, reports, latency, outputs, reconnection and forgetting over localhost");
     return 0;

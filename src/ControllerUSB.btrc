@@ -1,6 +1,6 @@
-import Library.USB.USBDescriptors;
-import Library.USB.USBHID;
-import Library.USB.USBVirtualDevice;
+import Library.Hardware.USB.USBDescriptors;
+import Library.Hardware.USB.USBHID;
+import Library.Hardware.USB.USBVirtualDevice;
 import ./Controller.btrc;
 import ./SteamController.btrc;
 

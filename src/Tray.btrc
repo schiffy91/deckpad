@@ -1,6 +1,6 @@
-import Library.Console;
-import Library.Process;
-import Library.Tray;
+import Library.System.Terminal.Console;
+import Library.System.Process;
+import Library.UI.Native.Tray;
 
 // The desktop switch for the service: one checkbox in the system tray.
 int main() {

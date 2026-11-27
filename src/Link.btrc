@@ -1,4 +1,4 @@
-import Library.Network;
+import Library.Net.Sockets;
 import ./Controller.btrc;
 
 // One way a host reaches the controller: the network, a USB cable, Bluetooth.

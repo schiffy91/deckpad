@@ -1,12 +1,8 @@
-import Library.Bluetooth;
-import Library.Bytes;
-import Library.FileSystem;
-import Library.Network;
-import Library.Strings;
-import Library.Timer;
-import Library.USB.USBGadget;
-import Library.USB.USBHost;
-import Library.Vector;
+import Library.Hardware.Bluetooth;
+import Library.System.FileSystem;
+import Library.Net.Sockets;
+import Library.Hardware.USB.USBGadget;
+import Library.Hardware.USB.USBHost;
 import ./DeckPad.btrc;
 import ./PadSource.btrc;
 import ./PadState.btrc;
@@ -109,7 +105,7 @@ class Doctor {
             return;
         }
         Vector<string> controllers = USBGadget.controllers();
-        if (controllers.len == 0) { print("usb cable:  unavailable  no USB device controller; set the BIOS option USB Dual Role Device to DRD"); }
+        if (controllers.length == 0) { print("usb cable:  unavailable  no USB device controller; set the BIOS option USB Dual Role Device to DRD"); }
         else { print(f"usb cable:  ready  device controller {controllers.get(0)}"); }
     }
 
@@ -183,7 +179,7 @@ class Doctor {
             if (last >= 0) { pace.lost += ((sequence - last - 1) & 0xFF); }
             last = sequence;
             pace.arrived();
-            if (report.length() >= 34) { pace.sent(Wire.u32le(report, 30)); }
+            if (report.length >= 34) { pace.sent(Wire.u32le(report, 30)); }
         }
         deckCloseDescriptor(descriptor);
         // A report delayed by more than 25 ms is one a player can feel.

@@ -1,6 +1,5 @@
-import Library.Bytes;
-import Library.Crypto.SecureChannel;
-import Library.Network;
+import Library.Crypto.Channel;
+import Library.Net.Sockets;
 
 // Carries a local byte stream over a SecureChannel, both ways. USB/IP speaks
 // plain bytes to a socket; with one end of a socket pair here and the other

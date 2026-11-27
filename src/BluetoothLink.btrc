@@ -1,7 +1,7 @@
-import Library.Bluetooth;
-import Library.Console;
-import Library.FileSystem;
-import Library.Network;
+import Library.Hardware.Bluetooth;
+import Library.System.Terminal.Console;
+import Library.System.FileSystem;
+import Library.Net.Sockets;
 import ./Controller.btrc;
 import ./Link.btrc;
 import ./SteamController.btrc;
@@ -80,7 +80,7 @@ class BluetoothLink implements IControllerLink {
         pad.step();
         if (pad.reportsSent() != sent) { self.gate.radioSent(); }
         BluetoothAddress? peer = pad.peer();
-        if (pad.connected() && peer != null && !self.host.equals(peer.toString())) {
+        if (pad.connected() && peer != null && self.host != peer.toString()) {
             self.host = peer.toString();
             Path.writeAll(self.remembered, self.host + "\n");
             Console.error(f"deckpad: {self.host} attached over Bluetooth");

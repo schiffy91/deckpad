@@ -1,10 +1,8 @@
-import Library.Bytes;
-import Library.Console;
+import Library.System.Terminal.Console;
 import Library.Crypto;
-import Library.Network;
-import Library.Timer;
-import Library.USB.USBHost;
-import Library.USB.USBIP;
+import Library.Net.Sockets;
+import Library.Hardware.USB.USBHost;
+import Library.Hardware.USB.USBIP;
 import ./Protocol.btrc;
 import ./SecureRelay.btrc;
 
@@ -129,7 +127,7 @@ class ControllerHost {
     // Ask to attach; the controller's refusal is thrown as it said it.
     private void greet(SecureChannel channel) {
         string answer = self.ask(channel);
-        if (!answer.equals(NetworkProtocol.accepted())) {
+        if (answer != NetworkProtocol.accepted()) {
             channel.close();
             throw f"{self.host} {answer}";
         }
@@ -158,7 +156,7 @@ class ControllerHost {
         channel.close();
         // A controller in use over another link has taken this host in all
         // the same: it checks the pairing before it says it is busy.
-        if (!answer.equals(NetworkProtocol.accepted()) && !answer.equals(NetworkProtocol.refusedBusy())) { throw f"{self.host} {answer}"; }
+        if (answer != NetworkProtocol.accepted() && answer != NetworkProtocol.refusedBusy()) { throw f"{self.host} {answer}"; }
         self.trusted.add(peer, self.host);
         print(f"Paired with {self.host}");
     }

@@ -1,5 +1,3 @@
-import Library.Bytes;
-import Library.Vector;
 import ./DesktopInput.btrc;
 import ./PadSource.btrc;
 import ./PadState.btrc;
@@ -50,7 +48,7 @@ class SteamController {
     private long long disabledAt = 0LL;
 
     public SteamController(string serial) {
-        if (serial.isEmpty() || serial.length() > STEAM_SERIAL_LENGTH) { throw "Controller serial must be 1 to 20 characters"; }
+        if (serial.isEmpty() || serial.length > STEAM_SERIAL_LENGTH) { throw "Controller serial must be 1 to 20 characters"; }
         self.serialNumber = serial;
         self.commandMemory = Wire.zeros(64);
         for (int index = 0; index < 256; index++) { self.settings.push(0); }
@@ -103,7 +101,7 @@ class SteamController {
         SteamController.vendorReports(out, 0xB1, STEAM_REPORT_FEATURE, 63);
         out.append(0xC0);
         DesktopInput.describe(out);
-        return out.length();
+        return out.length;
     }
 
     // Who the controller says it is, on any link.
@@ -153,9 +151,9 @@ class SteamController {
 
     // The host wrote feature report 1: a command, answered by the next read.
     public void setFeature(Bytes data, long long now = 0LL) {
-        if (data.length() < 2 || data.get(0) != STEAM_REPORT_FEATURE) { return; }
+        if (data.length < 2 || data.get(0) != STEAM_REPORT_FEATURE) { return; }
         Wire.resetZeros(self.commandMemory, 64);
-        int copyCount = data.length() - 1 > 63 ? 63 : data.length() - 1;
+        int copyCount = data.length - 1 > 63 ? 63 : data.length - 1;
         for (int index = 0; index < copyCount; index++) {
             self.commandMemory.set(index, data.get(index + 1));
         }
@@ -192,7 +190,7 @@ class SteamController {
         } else if (command == STEAM_GET_STRING && arguments >= 1) {
             out.set(3, self.commandMemory.get(2));
             Bytes serialBytes = Bytes.fromString(self.serialNumber);
-            for (int index = 0; index < serialBytes.length(); index++) { out.set(4 + index, serialBytes.get(index)); }
+            for (int index = 0; index < serialBytes.length; index++) { out.set(4 + index, serialBytes.get(index)); }
             out.set(2, 1 + STEAM_SERIAL_LENGTH);
         } else if (command == STEAM_GET_SETTINGS) {
             int length = 0;
@@ -225,25 +223,25 @@ class SteamController {
     // An output report from the host, starting with its report ID.
     public void outputEffect(Bytes data, HostEffect effect) {
         effect.kind = HOST_EFFECT_NONE;
-        if (data.length() < 4) { return; }
+        if (data.length < 4) { return; }
         int report = data.get(0);
         int side = data.get(1);
-        if (report == STEAM_OUT_RUMBLE && data.length() >= 10) {
+        if (report == STEAM_OUT_RUMBLE && data.length >= 10) {
             effect.kind = HOST_EFFECT_RUMBLE;
             effect.left = Wire.u16le(data, 4);
             effect.right = Wire.u16le(data, 7);
             return;
         }
         effect.kind = HOST_EFFECT_HAPTIC;
-        if (report == STEAM_OUT_PULSE && data.length() >= 8) {
+        if (report == STEAM_OUT_PULSE && data.length >= 8) {
             DeckCommand.pulse(effect.command, SteamController.pulsePad(side), Wire.u16le(data, 2), Wire.u16le(data, 4), Wire.u16le(data, 6));
         } else if (report == STEAM_OUT_COMMAND) {
             int kind = data.get(2) > 2 ? 2 : data.get(2);
             DeckCommand.haptic(effect.command, SteamController.hapticPad(side), kind, SteamController.clickIntensity(SteamController.signedByte(data.get(3))), 0, 0, 0, 0, 0, 0, 0, 0);
-        } else if (report == STEAM_OUT_TONE && data.length() >= 10) {
+        } else if (report == STEAM_OUT_TONE && data.length >= 10) {
             DeckCommand.haptic(effect.command, SteamController.hapticPad(side), DECK_HAPTIC_TONE, 0, SteamController.signedByte(data.get(2)),
                 Wire.u16le(data, 3), Wire.u16le(data, 5), Wire.u16le(data, 7), data.get(9), 0, 0, 0);
-        } else if (report == STEAM_OUT_SWEEP && data.length() >= 9) {
+        } else if (report == STEAM_OUT_SWEEP && data.length >= 9) {
             DeckCommand.haptic(effect.command, SteamController.hapticPad(side), DECK_HAPTIC_SWEEP, 0, SteamController.signedByte(data.get(2)),
                 0, Wire.u16le(data, 3), 0, 0, 0, Wire.u16le(data, 5), Wire.u16le(data, 7));
         } else if (report == STEAM_OUT_SCRIPT) {
@@ -257,7 +255,7 @@ class SteamController {
     // Rumble and pulses can also arrive as feature commands, as on older controllers.
     public void featureEffect(Bytes data, HostEffect effect) {
         effect.kind = HOST_EFFECT_NONE;
-        if (data.length() < 10 || data.get(0) != STEAM_REPORT_FEATURE) { return; }
+        if (data.length < 10 || data.get(0) != STEAM_REPORT_FEATURE) { return; }
         if (data.get(1) == STEAM_RUMBLE) {
             effect.kind = HOST_EFFECT_RUMBLE;
             effect.left = Wire.u16le(data, 6);

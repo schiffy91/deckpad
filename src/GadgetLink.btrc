@@ -1,6 +1,6 @@
-import Library.Network;
-import Library.USB.USBGadget;
-import Library.USB.USBVirtualDevice;
+import Library.Net.Sockets;
+import Library.Hardware.USB.USBGadget;
+import Library.Hardware.USB.USBVirtualDevice;
 import ./Controller.btrc;
 import ./ControllerUSB.btrc;
 import ./Link.btrc;
@@ -30,7 +30,7 @@ class GadgetLink implements IControllerLink {
 
     public void open() {
         if (!USBGadget.supported()) { throw "this system cannot act as a USB device"; }
-        if (USBGadget.controllers().len == 0) { throw "no USB device controller (on a Steam Deck, set the BIOS option USB Dual Role Device to DRD)"; }
+        if (USBGadget.controllers().length == 0) { throw "no USB device controller (on a Steam Deck, set the BIOS option USB Dual Role Device to DRD)"; }
         self.gadget = USBGadget.open(self.device, GadgetLink.gadgetName());
     }
 

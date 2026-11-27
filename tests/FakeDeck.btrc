@@ -1,11 +1,9 @@
-import Library.Bytes;
-import Library.CLI;
-import Library.Console;
-import Library.FileSystem;
-import Library.Network;
+import Library.System.CLI;
+import Library.System.Terminal.Console;
+import Library.System.FileSystem;
+import Library.Net.Sockets;
 import Library.Testing;
-import Library.Timer;
-import Library.USB;
+import Library.Hardware.USB;
 import deckpad.Host;
 
 // The Steam Deck's built-in controller, emulated: the same USB identity and
@@ -37,7 +35,7 @@ class FakeDeckPad implements IUSBFunction {
     }
 
     class USBDeviceDescription description() {
-        int length = FakeDeckPad.reportDescriptor().length();
+        int length = FakeDeckPad.reportDescriptor().length;
         return USBDeviceDescription(0x28DE, 0x1205, 0x0300).named("Valve Software", "Steam Deck Controller", "FAKEDECK0001")
             .add(USBInterface(0, 3, 0, 0).hid(length).endpoint(USBEndpoint(0x81, USB_TRANSFER_INTERRUPT, 64, 4)))
             .add(USBInterface(1, 3, 0, 0).hid(length).endpoint(USBEndpoint(0x82, USB_TRANSFER_INTERRUPT, 64, 4)))
@@ -47,7 +45,7 @@ class FakeDeckPad implements IUSBFunction {
     private void note(int number, Bytes data) {
         Bytes one = Bytes();
         one.append(data.get(0));
-        if (data.get(0) == 0xeb && data.length() >= 9) {
+        if (data.get(0) == 0xeb && data.length >= 9) {
             FileSystem.appendText(self.log, f"rumble {data.slice(5, 9).toHex()}\n");
         }
         FileSystem.appendText(self.log, f"interface {number} command {one.toHex()}\n");
@@ -63,12 +61,12 @@ class FakeDeckPad implements IUSBFunction {
         if (setup.scope() == USB_REQUEST_STANDARD && setup.request == USB_REQUEST_GET_DESCRIPTOR && (setup.value >> 8) == USB_DESCRIPTOR_HID_REPORT) {
             Bytes descriptor = FakeDeckPad.reportDescriptor();
             data.appendBytes(descriptor);
-            return descriptor.length();
+            return descriptor.length;
         }
         if (setup.scope() != USB_REQUEST_CLASS) { return USB_CONTROL_STALL; }
         if (setup.request == 0x09) {
-            if (data.length() > 0) { self.note(setup.index & 0xFF, data); }
-            return data.length();
+            if (data.length > 0) { self.note(setup.index & 0xFF, data); }
+            return data.length;
         }
         if (setup.request == 0x01) {
             for (int index = 0; index < 64; index++) { data.append(0); }
@@ -106,7 +104,7 @@ class FakeDeckPad implements IUSBFunction {
             self.checkInputAt = now + 40LL;
             if (FileSystem.isFile(self.inputPath)) {
                 Bytes input = FileSystem.readBytes(self.inputPath);
-                if (input.length() == 64 && (self.overrideReport.isEmpty() || input.get(63) != self.overrideReport.get(63))) {
+                if (input.length == 64 && (self.overrideReport.isEmpty() || input.get(63) != self.overrideReport.get(63))) {
                     self.overrideReport = input;
                     Path.writeAll(self.inputPath + ".applied", f"{input.get(63)}");
                 }
@@ -160,7 +158,7 @@ class FakeDeck {
 
 int main(int argc, char** argv) {
     var args = CLIArgs(argc, argv);
-    Expect.intEq(args.count(), 2);
+    Expect.intEq(args.length, 2);
     FakeDeck.run(args.get(0), args.get(1));
     return 0;
 }

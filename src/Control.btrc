@@ -1,11 +1,8 @@
-import Library.Bytes;
 import Library.Crypto;
-import Library.FileSystem;
-import Library.HTTP;
-import Library.Map;
-import Library.Network;
-import Library.Strings;
-import Library.Vector;
+import Library.System.FileSystem;
+import Library.Net.HTTP;
+import Library.Net.Sockets;
+import Library.Core.Text.Strings;
 import ./Link.btrc;
 import ./Service.btrc;
 import ./Trust.btrc;
@@ -65,7 +62,7 @@ class ControlInterface implements IServiceTask {
 
     private HTTPResponse forget(string fingerprint) {
         for entry in self.pairing.trusted().list() {
-            if (entry.key.fingerprint().equals(fingerprint)) {
+            if (entry.key.fingerprint() == fingerprint) {
                 self.pairing.trusted().remove(entry.key);
                 return HTTPResponse.text("forgotten\n");
             }
@@ -75,26 +72,26 @@ class ControlInterface implements IServiceTask {
 
     private HTTPResponse answer(HTTPRequest request) {
         if (!request.valid) { return HTTPResponse.error(400, request.error + "\n"); }
-        if (!request.header("authorization").equals("Bearer " + self.token)) { return HTTPResponse.error(401, "the control token is missing or wrong\n"); }
+        if (request.header("authorization") != "Bearer " + self.token) { return HTTPResponse.error(401, "the control token is missing or wrong\n"); }
         Map<string, string> query = request.queryParams();
-        if (request.isGet() && request.path.equals("/status")) { return HTTPResponse.json(self.status()); }
+        if (request.isGet() && request.path == "/status") { return HTTPResponse.json(self.status()); }
         if (!request.isPost()) { return HTTPResponse.notFound(); }
-        if (request.path.equals("/pairing/open")) {
+        if (request.path == "/pairing/open") {
             string seconds = query.has("seconds") ? query.get("seconds") : "120";
-            if (seconds.isEmpty() || !seconds.isDigit() || seconds.length() > 4) { return HTTPResponse.error(400, "seconds must be a number\n"); }
+            if (seconds.isEmpty() || !seconds.isDigit() || seconds.length > 4) { return HTTPResponse.error(400, "seconds must be a number\n"); }
             self.pairing.window().open(Strings.toInt(seconds));
             return HTTPResponse.text(f"pairing is open for {seconds} seconds\n");
         }
-        if (request.path.equals("/pairing/close")) {
+        if (request.path == "/pairing/close") {
             self.pairing.window().close();
             return HTTPResponse.text("pairing is closed\n");
         }
-        if (request.path.equals("/trust")) {
+        if (request.path == "/trust") {
             if (!self.pairing.trusted().addLine(request.body.trim())) { return HTTPResponse.error(400, "the body is not an ssh-ed25519 public key line\n"); }
             return HTTPResponse.text("trusted\n");
         }
-        if (request.path.equals("/forget")) { return self.forget(query.has("fingerprint") ? query.get("fingerprint") : ""); }
-        if (request.path.equals("/stop")) {
+        if (request.path == "/forget") { return self.forget(query.has("fingerprint") ? query.get("fingerprint") : ""); }
+        if (request.path == "/stop") {
             self.service.stop();
             return HTTPResponse.text("stopping\n");
         }
@@ -130,7 +127,7 @@ class ControlClient {
         if (!FileSystem.isFile(tokenPath)) { throw "The deckpad service is not running here (no control token)"; }
         string token = Path.readAll(tokenPath).trim();
         TCPStream stream = TCPStream.connect(IPv4Address.loopback(), port, 2000);
-        string head = f"{method} {target} HTTP/1.1\r\nHost: 127.0.0.1\r\nAuthorization: Bearer {token}\r\nContent-Length: {body.length()}\r\nConnection: close\r\n\r\n";
+        string head = f"{method} {target} HTTP/1.1\r\nHost: 127.0.0.1\r\nAuthorization: Bearer {token}\r\nContent-Length: {body.length}\r\nConnection: close\r\n\r\n";
         if (!stream.writeBytes(Bytes.fromString(head + body), 2000)) { throw "The deckpad service did not take the request"; }
         Bytes reply = Bytes();
         while (stream.readInto(reply, 4096, 5000) > 0) {}
@@ -138,9 +135,9 @@ class ControlClient {
         string text = reply.toStringLossy();
         int split = text.indexOf("\r\n\r\n");
         Vector<string> first = Strings.split(text, " ");
-        if (split < 0 || first.len < 2) { throw "The deckpad service sent no answer"; }
-        string answer = text.substring(split + 4, text.length() - split - 4);
-        if (!first.get(1).equals("200")) { throw answer.trim(); }
+        if (split < 0 || first.length < 2) { throw "The deckpad service sent no answer"; }
+        string answer = text.substring(split + 4, text.length - split - 4);
+        if (first.get(1) != "200") { throw answer.trim(); }
         return answer;
     }
 }

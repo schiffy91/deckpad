@@ -1,14 +1,11 @@
-import Library.Bluetooth.HIDP;
-import Library.Bytes;
+import Library.Hardware.Bluetooth.HIDP;
 import Library.Crypto;
-import Library.FileSystem;
-import Library.HID;
-import Library.Network;
+import Library.System.FileSystem;
+import Library.Hardware.HID;
+import Library.Net.Sockets;
 import Library.Testing;
-import Library.Timer;
-import Library.USB.USBDescriptors;
-import Library.USB.USBVirtualDevice;
-import Library.Vector;
+import Library.Hardware.USB.USBDescriptors;
+import Library.Hardware.USB.USBVirtualDevice;
 import deckpad.Controller;
 import deckpad.ControllerUSB;
 import deckpad.Doctor;
@@ -157,7 +154,7 @@ class DeckpadUnitTests {
         Expect.isTrue(length > 143 && out.get(0) == 0x06 && out.get(2) == 0xFF && out.get(143 - 1) == 0xC0);
         Expect.isTrue(out.get(15) == 0x42 && out.get(19) == 53);
         Expect.isTrue(out.get(143 - 8) == 0x01 && out.get(143 - 4) == 63 && out.get(143 - 3) == 0xB1);
-        Expect.isTrue(controller.vendor() == 0x28DE && controller.product() == 0x1302 && controller.serial().equals("FXDK00000042"));
+        Expect.isTrue(controller.vendor() == 0x28DE && controller.product() == 0x1302 && controller.serial() == "FXDK00000042");
     }
 
     class Bytes nextDesktop(DesktopInput desktop, int id) {
@@ -182,7 +179,7 @@ class DeckpadUnitTests {
         state.leftPadY = 2048;
         desktop.update(state);
         Bytes snapshot = Bytes();
-        Expect.isTrue(desktop.snapshot(DESKTOP_MOUSE, snapshot) && snapshot.toHex().equals("10000000000000"));
+        Expect.isTrue(desktop.snapshot(DESKTOP_MOUSE, snapshot) && snapshot.toHex() == "10000000000000");
         Bytes mouse = DeckpadUnitTests.nextDesktop(desktop, DESKTOP_MOUSE);
         Expect.isTrue(Wire.s16le(mouse, 2) == 1 && Wire.s16le(mouse, 4) == -2 && mouse.get(6) == 1);
         state.buttons = PAD_A | PAD_UP | PAD_R2;
@@ -356,14 +353,14 @@ class DeckpadUnitTests {
         Expect.isTrue(device.control(USBSetup(0x80, USB_REQUEST_GET_DESCRIPTOR, 0x0100, 0, 18), descriptor) == 18 && Wire.u16le(descriptor, 8) == STEAM_VENDOR && Wire.u16le(descriptor, 10) == STEAM_PRODUCT);
         Expect.intEq(device.control(USBSetup(0x80, USB_REQUEST_GET_DESCRIPTOR, 0x0100, 0, 8), Bytes()), 8);
         Bytes configuration = Bytes();
-        Expect.isTrue(device.control(USBSetup(0x80, USB_REQUEST_GET_DESCRIPTOR, 0x0200, 0, 255), configuration) == 41 && configuration.get(14) == 3 && Wire.u16le(configuration, 25) == port.reportDescriptor().length());
+        Expect.isTrue(device.control(USBSetup(0x80, USB_REQUEST_GET_DESCRIPTOR, 0x0200, 0, 255), configuration) == 41 && configuration.get(14) == 3 && Wire.u16le(configuration, 25) == port.reportDescriptor().length);
         Vector<USBEndpoint> endpoints = USBEndpoint.listed(configuration);
-        Expect.isTrue(endpoints.len == 2 && endpoints.get(0).address == 0x81 && endpoints.get(1).address == 0x01 && endpoints.get(0).interval == 1 && endpoints.get(0).maxPacket == 64);
+        Expect.isTrue(endpoints.length == 2 && endpoints.get(0).address == 0x81 && endpoints.get(1).address == 0x01 && endpoints.get(0).interval == 1 && endpoints.get(0).maxPacket == 64);
         Bytes product = Bytes();
         Expect.isTrue(device.control(USBSetup(0x80, USB_REQUEST_GET_DESCRIPTOR, 0x0302, 0x0409, 255), product) == 34 && product.get(2) == 'S');
         Bytes serial = Bytes();
         Expect.isTrue(device.control(USBSetup(0x80, USB_REQUEST_GET_DESCRIPTOR, 0x0303, 0x0409, 255), serial) == 26 && serial.get(2) == 'F' && serial.get(24) == '2');
-        Expect.intEq(device.control(USBSetup(0x81, USB_REQUEST_GET_DESCRIPTOR, 0x2200, 0, 512), Bytes()), port.reportDescriptor().length());
+        Expect.intEq(device.control(USBSetup(0x81, USB_REQUEST_GET_DESCRIPTOR, 0x2200, 0, 512), Bytes()), port.reportDescriptor().length);
         Expect.intEq(device.control(USBSetup(0x80, USB_REQUEST_GET_DESCRIPTOR, 0x0600, 0, 10), Bytes()), USB_CONTROL_STALL);
         Expect.isTrue(device.control(USBSetup(0x00, USB_REQUEST_SET_CONFIGURATION, 1, 0, 0), Bytes()) == 0 && device.configured());
         controller.attach();
@@ -386,8 +383,8 @@ class DeckpadUnitTests {
         port.hold(true);
         Bytes battery = Bytes();
         Bytes state = Bytes();
-        Expect.isTrue(device.produce(0x81, battery) && battery.length() == 15 && battery.get(0) == STEAM_REPORT_BATTERY);
-        Expect.isTrue(device.produce(0x81, state) && state.length() == 54 && state.get(0) == STEAM_REPORT_STATE && !device.produce(0x82, Bytes()));
+        Expect.isTrue(device.produce(0x81, battery) && battery.length == 15 && battery.get(0) == STEAM_REPORT_BATTERY);
+        Expect.isTrue(device.produce(0x81, state) && state.length == 54 && state.get(0) == STEAM_REPORT_STATE && !device.produce(0x82, Bytes()));
     }
 
     // Over Bluetooth the same state travels as report 0x45, without the
@@ -401,14 +398,14 @@ class DeckpadUnitTests {
         controller.pump(8);
         Bytes battery = Bytes();
         Bytes state = Bytes();
-        Expect.isTrue(protocol.nextInput(battery) && battery.length() == 16 && battery.get(0) == 0xA1 && battery.get(1) == STEAM_REPORT_BATTERY);
-        Expect.isTrue(protocol.nextInput(state) && state.length() == 47 && state.get(1) == STEAM_REPORT_STATE_BLUETOOTH);
+        Expect.isTrue(protocol.nextInput(battery) && battery.length == 16 && battery.get(0) == 0xA1 && battery.get(1) == STEAM_REPORT_BATTERY);
+        Expect.isTrue(protocol.nextInput(state) && state.length == 47 && state.get(1) == STEAM_REPORT_STATE_BLUETOOTH);
         Bytes asked = Bytes();
         asked.append(0x43);
         asked.append(STEAM_REPORT_FEATURE);
-        Expect.intEq(protocol.control(asked).length(), 65);
+        Expect.intEq(protocol.control(asked).length, 65);
         BluetoothHIDRecord record = BluetoothHIDRecord("Steam Controller", port.reportDescriptor()).identified(STEAM_VENDOR, STEAM_PRODUCT_BLUETOOTH, 0x0100);
-        Expect.isTrue(record.deviceID().equals("usb:28DE:1303:0100") && record.xml().contains("0600ff0901a101"));
+        Expect.isTrue(record.deviceID() == "usb:28DE:1303:0100" && record.xml().contains("0600ff0901a101"));
         Expect.isTrue(HIDReportDescriptor.numbered(port.reportDescriptor()));
     }
 
@@ -421,7 +418,7 @@ class DeckpadUnitTests {
         Bytes first = Bytes();
         Bytes retry = Bytes();
         Expect.isTrue(port.nextInput(first) && first.get(0) == DESKTOP_KEYBOARD && first.get(1) == 2);
-        Expect.isTrue(port.nextInput(retry) && retry.toHex().equals(first.toHex()));
+        Expect.isTrue(port.nextInput(retry) && retry.toHex() == first.toHex());
         port.radioSent();
         Bytes next = Bytes();
         Expect.isTrue(port.nextInput(next) && next.get(0) != DESKTOP_KEYBOARD);
@@ -430,7 +427,7 @@ class DeckpadUnitTests {
         Bytes released = Bytes();
         Expect.isTrue(port.nextInput(released) && released.get(0) == DESKTOP_KEYBOARD && released.get(1) == 0);
         Bytes again = Bytes();
-        Expect.isTrue(port.nextInput(again) && again.toHex().equals(released.toHex()));
+        Expect.isTrue(port.nextInput(again) && again.toHex() == released.toHex());
         port.radioSent();
         port.hold(false);
         controller.detach();
@@ -457,13 +454,13 @@ class DeckpadUnitTests {
         var other = SigningKey.generate().publicKey();
         Expect.isTrue(!pairing.admits(desk, "desk", "123456") && pairing.trusted().count() == 0);
         pairing.window().open(60);
-        Expect.isTrue(pairing.admits(desk, "desk", "123456") && pairing.code().equals("123456") && pairing.codeLabel().equals("desk"));
+        Expect.isTrue(pairing.admits(desk, "desk", "123456") && pairing.code() == "123456" && pairing.codeLabel() == "desk");
         pairing.window().close();
-        Expect.isTrue(pairing.admits(desk, "desk", "654321") && !pairing.admits(other, "other", "111111") && pairing.code().equals("123456"));
+        Expect.isTrue(pairing.admits(desk, "desk", "654321") && !pairing.admits(other, "other", "111111") && pairing.code() == "123456");
         Expect.isTrue(Pairing(directory + "/trusted").admits(desk, "desk", ""));
         var first = MachineIdentity.load(directory + "/identity", true);
         var again = MachineIdentity.load(directory + "/identity", false);
-        Expect.isTrue(first.publicKey().equals(again.publicKey()) && DeckpadUnitTests.missingIdentity(directory + "/absent"));
+        Expect.isTrue(first.publicKey() == again.publicKey() && DeckpadUnitTests.missingIdentity(directory + "/absent"));
     }
 
     class bool noLinks(VirtualController controller) {
@@ -486,15 +483,15 @@ class DeckpadUnitTests {
         service.add(NetworkLink(controller, SigningKey.generate(), Pairing(dir.path + "/trusted"), "127.0.0.1", 32431, []));
         service.open();
         wired.host = true;
-        Expect.isTrue(service.turn(5) && service.holding().equals("wired"));
+        Expect.isTrue(service.turn(5) && service.holding() == "wired");
         long long slowest = 0LL;
         for (int dial = 0; dial < 5; dial++) {
             var silent = TCPStream.connect(IPv4Address.loopback(), 32431, 1000);  // connects and says nothing
             long long started = MonotonicClock.milliseconds();
-            for (int turn = 0; turn < 3; turn++) { Expect.isTrue(service.turn(5) && service.holding().equals("wired")); }
+            for (int turn = 0; turn < 3; turn++) { Expect.isTrue(service.turn(5) && service.holding() == "wired"); }
             long long took = MonotonicClock.milliseconds() - started;
             if (took > slowest) { slowest = took; }
-            Expect.isTrue(silent.readBytes(1, 500).length() == 0);  // hung up on, not answered
+            Expect.isTrue(silent.readBytes(1, 500).length == 0);  // hung up on, not answered
             silent.close();
         }
         Expect.isTrue(slowest < 200LL);  // a handshake with a silent host takes 1500 ms
@@ -515,16 +512,16 @@ class DeckpadUnitTests {
         service.add(SwitchedLink("broken", controller, true));
         service.add(second);
         service.open();
-        Expect.isTrue(service.all().len == 2 && first.opened && second.opened);
+        Expect.isTrue(service.all().length == 2 && first.opened && second.opened);
         Expect.isTrue(DeckpadUnitTests.noLinks(controller));
         Expect.isTrue(service.turn(5) && service.holding().isEmpty() && !controller.attached());
         second.host = true;
-        Expect.isTrue(service.turn(5) && service.holding().equals("second") && controller.attached() && second.port().holding());
+        Expect.isTrue(service.turn(5) && service.holding() == "second" && controller.attached() && second.port().holding());
         Expect.isTrue(FileSystem.isFile(runtime + "/second-host") && !FileSystem.exists(runtime + "/first-host"));
         first.host = true;
-        Expect.isTrue(service.turn(5) && service.holding().equals("second") && !first.port().holding() && first.port().busyElsewhere());
+        Expect.isTrue(service.turn(5) && service.holding() == "second" && !first.port().holding() && first.port().busyElsewhere());
         second.host = false;
-        Expect.isTrue(service.turn(5) && service.holding().equals("first") && first.port().holding() && !second.port().holding());
+        Expect.isTrue(service.turn(5) && service.holding() == "first" && first.port().holding() && !second.port().holding());
         Expect.isTrue(FileSystem.isFile(runtime + "/first-host") && !FileSystem.exists(runtime + "/second-host"));
         first.host = false;
         Expect.isTrue(service.turn(5) && service.holding().isEmpty() && !controller.attached());

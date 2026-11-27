@@ -1,4 +1,3 @@
-import Library.Bytes;
 
 // Byte-order helpers. USB and Valve's reports are little-endian; USB/IP is big-endian.
 class Wire {
@@ -11,7 +10,7 @@ class Wire {
     }
 
     class void ensureSize(Bytes data, int needed) {
-        while (data.length() < needed) { data.append(0); }
+        while (data.length < needed) { data.append(0); }
     }
 
     class int u16le(Bytes data, int offset) {

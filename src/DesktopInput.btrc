@@ -1,5 +1,3 @@
-import Library.Bytes;
-import Library.Vector;
 import ./PadState.btrc;
 import ./Wire.btrc;
 
@@ -40,7 +38,7 @@ class DesktopInput {
     private void enqueue(Bytes report) {
         // A host which stops polling cannot grow the queue indefinitely. On overflow
         // synchronize it with both current states, dropping stale gestures.
-        if (self.pending.len >= 64) {
+        if (self.pending.length >= 64) {
             self.pending.clear();
             self.pending.push(self.keyboard());
             self.pending.push(self.mouse(0, 0, 0));
@@ -116,7 +114,7 @@ class DesktopInput {
         if ((pressed & PAD_L2) != 0) { buttons |= 2; }
         if (buttons == self.buttons && dx == 0 && dy == 0 && wheel == 0) { return; }
         self.buttons = buttons;
-        if (self.pending.len > 0) {
+        if (self.pending.length > 0) {
             Bytes last = self.pending.last();
             if (last.get(0) == DESKTOP_MOUSE && last.get(1) == buttons) {
                 int oldWheel = last.get(6);
@@ -135,7 +133,7 @@ class DesktopInput {
     }
 
     public bool next(Bytes out) {
-        if (self.pending.len == 0) { return false; }
+        if (self.pending.length == 0) { return false; }
         Bytes first = self.pending.first();
         out.appendBytes(first);
         if (first.get(0) == DESKTOP_MOUSE) { self.sentButtons = first.get(1); }

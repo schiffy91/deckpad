@@ -1,10 +1,8 @@
-import Library.Bytes;
-import Library.Console;
+import Library.System.Terminal.Console;
 import Library.Crypto;
-import Library.Network;
-import Library.USB.USBIP;
-import Library.USB.USBVirtualDevice;
-import Library.Vector;
+import Library.Net.Sockets;
+import Library.Hardware.USB.USBIP;
+import Library.Hardware.USB.USBVirtualDevice;
 import ./Controller.btrc;
 import ./ControllerUSB.btrc;
 import ./Link.btrc;
@@ -52,7 +50,7 @@ class NetworkLink implements IControllerLink {
     public void open() { self.listener = TCPListener.listen(self.address, self.portNumber); }
 
     private bool reachable(IPv4Address peer) {
-        if (self.allowed.len == 0) { return true; }
+        if (self.allowed.length == 0) { return true; }
         for network in self.allowed {
             if (network.contains(peer)) { return true; }
         }
@@ -77,20 +75,20 @@ class NetworkLink implements IControllerLink {
         if (channel.receive(hello, 1500) <= 0 || !hello.toString().startsWith(NetworkProtocol.greeting())) {
             if (NetworkProtocol.otherVersion(hello.toString())) {  // most likely one machine was updated and the other not
                 channel.send(Bytes.fromString(NetworkProtocol.refusedVersion()), 1500);
-                string refusal = f"deckpad: turned away a host of another version ({channel.peer().fingerprint()}): it said `{hello.toString().substring(0, hello.length() < 24 ? hello.length() : 24)}`";
-                if (!refusal.equals(self.turnedAway)) { Console.error(refusal); }
+                string refusal = f"deckpad: turned away a host of another version ({channel.peer().fingerprint()}): it said `{hello.toString().substring(0, hello.length < 24 ? hello.length : 24)}`";
+                if (refusal != self.turnedAway) { Console.error(refusal); }
                 self.turnedAway = refusal;
             }
             channel.close();
             return null;
         }
-        string label = hello.toString().substring(NetworkProtocol.greeting().length(), hello.length() - NetworkProtocol.greeting().length()).trim();
+        string label = hello.toString().substring(NetworkProtocol.greeting().length, hello.length - NetworkProtocol.greeting().length).trim();
         string answer = NetworkProtocol.accepted();
         if (!self.pairing.admits(channel.peer(), label, channel.pairingCode())) { answer = NetworkProtocol.refusedUnpaired(); }
         else if (self.gate.busyElsewhere()) { answer = NetworkProtocol.refusedBusy(); }
-        if (!channel.send(Bytes.fromString(answer), 1500) || !answer.equals(NetworkProtocol.accepted())) {
+        if (!channel.send(Bytes.fromString(answer), 1500) || answer != NetworkProtocol.accepted()) {
             string refusal = f"deckpad: turned away {label} ({channel.peer().fingerprint()}): {answer}";
-            if (!refusal.equals(self.turnedAway)) { Console.error(refusal); }
+            if (refusal != self.turnedAway) { Console.error(refusal); }
             self.turnedAway = refusal;
             channel.close();
             return null;

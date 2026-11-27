@@ -1,6 +1,5 @@
-import Library.Bytes;
-import Library.USB.USBDescriptors;
-import Library.USB.USBHost;
+import Library.Hardware.USB.USBDescriptors;
+import Library.Hardware.USB.USBHost;
 import ./PadSource.btrc;
 import ./PadState.btrc;
 
@@ -61,7 +60,7 @@ class DeckPad implements IPadSource {
         USBHostDevice? pad = self.device;
         if (pad == null) { return; }
         Bytes report = command.bytes.slice(0, command.length);
-        while (report.length() < 64) { report.append(0); }
+        while (report.length < 64) { report.append(0); }
         pad.controlOut(USBSetup(0x21, 0x09, 0x0300, 2, 64), report, 500);
     }
 

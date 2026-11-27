@@ -1,8 +1,6 @@
-import Library.Bluetooth;
-import Library.Bytes;
-import Library.CLI;
+import Library.Hardware.Bluetooth;
+import Library.System.CLI;
 import Library.Testing;
-import Library.Timer;
 import deckpad.DesktopInput;
 import deckpad.SteamController;
 
@@ -63,7 +61,7 @@ class DeckpadBluetoothHost {
 
 int main(int argc, char** argv) {
     var args = CLIArgs(argc, argv);
-    Expect.intEq(args.count(), 2);
+    Expect.intEq(args.length, 2);
     DeckpadBluetoothHost.run(args.get(0), args.get(1));
     print("PASS: deckpad paired and served over Bluetooth");
     return 0;

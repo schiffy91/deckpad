@@ -1,5 +1,3 @@
-import Library.Bytes;
-import Library.Timer;
 import ./PadState.btrc;
 import ./Wire.btrc;
 
@@ -18,7 +16,7 @@ class PadCommand {
     }
 
     public void copyFrom(PadCommand other) {
-        self.bytes = other.bytes.slice(0, other.bytes.length());
+        self.bytes = other.bytes.slice(0, other.bytes.length);
         self.length = other.length;
     }
 }

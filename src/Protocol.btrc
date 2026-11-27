@@ -1,4 +1,4 @@
-import Library.Network;
+import Library.Net.Sockets;
 
 // What the two sides say inside the secure channel before USB/IP starts: the
 // host names itself and asks to attach, and the controller answers.

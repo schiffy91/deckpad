@@ -1,7 +1,7 @@
-import Library.Bluetooth.BluetoothPairing;
-import Library.Console;
+import Library.Hardware.Bluetooth.BluetoothPairing;
+import Library.System.Terminal.Console;
 import Library.Crypto;
-import Library.FileSystem;
+import Library.System.FileSystem;
 
 // Who this machine is to other machines: an Ed25519 key in OpenSSH's format.
 // The SSH host key serves, so a machine is known to deckpad by the same key

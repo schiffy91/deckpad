@@ -1,12 +1,9 @@
-import Library.Bytes;
-import Library.CLI;
-import Library.Console;
-import Library.FileSystem;
-import Library.Network;
-import Library.Process;
-import Library.Strings;
-import Library.Timer;
-import Library.Vector;
+import Library.System.CLI;
+import Library.System.Terminal.Console;
+import Library.System.FileSystem;
+import Library.Net.Sockets;
+import Library.System.Process;
+import Library.Core.Text.Strings;
 
 // The Deck's own screen while it is a controller: black, at the lowest
 // brightness, so it neither glows in the player's hands nor takes a touch for
@@ -72,7 +69,7 @@ class ControllerScreen {
 
     private int notice(string path, int width, int height) {
         Bytes grey = FileSystem.readBytes(path);
-        if (width <= 0 || height <= 0 || grey.length() != width * height) { return -1; }
+        if (width <= 0 || height <= 0 || grey.length != width * height) { return -1; }
         return deckScreenAddNoticeHex(self.window, grey.toHex(), width, height);
     }
 
@@ -140,7 +137,7 @@ class ControllerScreen {
 // waiting.grey, each WIDTH x HEIGHT grey levels.
 int main(int argc, char** argv) {
     var args = CLIArgs(argc, argv);
-    if (args.count() < 3) {
+    if (args.length < 3) {
         Console.error("Usage: deckpad-screen NOTICES WIDTH HEIGHT");
         return 2;
     }
