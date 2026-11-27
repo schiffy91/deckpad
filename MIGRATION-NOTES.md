@@ -22,7 +22,7 @@ By hand:
 
 ## A defect in the new stdlib blocks this branch
 
-btrc `a299d644c` does not compile `Library.Hardware.Bluetooth.L2CAP` for a program that reaches `L2CAPStream.connect` or the listener:
+btrc `a299d644c` does not compile `Library.Hardware.Bluetooth.L2CAP` for a program that reaches `L2CAPChannel`'s connect or `L2CAPListener.listen`:
 
 ```
 error: Argument 's' to 'Strings.copy()' expects 'string' but got 'const char*'
@@ -30,7 +30,7 @@ error: Argument 's' to 'Strings.copy()' expects 'string' but got 'const char*'
    --> src/stdlib/Hardware/Bluetooth/L2CAP.btrc:189:81
 ```
 
-`btrcBluetoothErrorText` in `Hardware/Bluetooth/Poll.h` returns `const char*`. Every deckpad program that imports the Bluetooth link stops there. This has to be fixed in btrc before the flake input is bumped; nothing in this repository can work around it.
+`btrcBluetoothErrorText` in `Hardware/Bluetooth/Poll.h` returns `const char*`. `tests/UnitTests.btrc` stops there with the unchanged stdlib, and so will every deckpad program that includes the Bluetooth link. This has to be fixed in btrc before the flake input is bumped; nothing in this repository can work around it.
 
 ## What was checked
 
