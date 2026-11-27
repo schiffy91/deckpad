@@ -1,6 +1,6 @@
 import Library.System.CLI;
 import Library.System.Terminal.Console;
-import Library.Crypto;
+import Library.Crypto.Keys;
 import Library.System.FileSystem;
 import Library.System.Platform;
 import Library.Core.Text.Strings;
@@ -200,8 +200,8 @@ class Deckpad {
     }
 }
 
-int main(int argc, char** argv) {
-    try { return Deckpad.run(CLIArgs(argc, argv)); } catch (string error) {
+int main(Vector<string> given) {
+    try { return Deckpad.run(CLIArgs.from(given)); } catch (string error) {
         Console.error(f"deckpad: {error}");
         return 1;
     }

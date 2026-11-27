@@ -135,8 +135,8 @@ class ControllerScreen {
 
 // deckpad-screen NOTICES WIDTH HEIGHT: NOTICES holds held.grey and
 // waiting.grey, each WIDTH x HEIGHT grey levels.
-int main(int argc, char** argv) {
-    var args = CLIArgs(argc, argv);
+int main(Vector<string> given) {
+    var args = CLIArgs.from(given);
     if (args.length < 3) {
         Console.error("Usage: deckpad-screen NOTICES WIDTH HEIGHT");
         return 2;

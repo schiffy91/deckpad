@@ -156,8 +156,8 @@ class FakeDeck {
     }
 }
 
-int main(int argc, char** argv) {
-    var args = CLIArgs(argc, argv);
+int main(Vector<string> given) {
+    var args = CLIArgs.from(given);
     Expect.intEq(args.length, 2);
     FakeDeck.run(args.get(0), args.get(1));
     return 0;

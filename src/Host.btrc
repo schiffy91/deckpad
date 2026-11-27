@@ -1,5 +1,6 @@
 import Library.System.Terminal.Console;
-import Library.Crypto;
+import Library.Crypto.Channel;
+import Library.Crypto.Keys;
 import Library.Net.Sockets;
 import Library.Hardware.USB.USBHost;
 import Library.Hardware.USB.USBIP;

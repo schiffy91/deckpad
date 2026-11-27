@@ -1,5 +1,5 @@
 import Library.Hardware.Bluetooth.HIDP;
-import Library.Crypto;
+import Library.Crypto.Keys;
 import Library.System.FileSystem;
 import Library.Hardware.HID;
 import Library.Net.Sockets;
@@ -452,7 +452,7 @@ class DeckpadUnitTests {
         var pairing = Pairing(directory + "/trusted");
         var desk = SigningKey.generate().publicKey();
         var other = SigningKey.generate().publicKey();
-        Expect.isTrue(!pairing.admits(desk, "desk", "123456") && pairing.trusted().count() == 0);
+        Expect.isTrue(!pairing.admits(desk, "desk", "123456") && pairing.trusted().length == 0);
         pairing.window().open(60);
         Expect.isTrue(pairing.admits(desk, "desk", "123456") && pairing.code() == "123456" && pairing.codeLabel() == "desk");
         pairing.window().close();

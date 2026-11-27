@@ -1,5 +1,6 @@
 import Library.System.CLI;
-import Library.Crypto;
+import Library.Crypto.Channel;
+import Library.Crypto.Keys;
 import Library.System.FileSystem;
 import Library.Net.Sockets;
 import Library.System.Process;
@@ -228,8 +229,8 @@ class DeckpadServerTests {
     }
 }
 
-int main(int argc, char** argv) {
-    var args = CLIArgs(argc, argv);
+int main(Vector<string> given) {
+    var args = CLIArgs.from(given);
     Expect.intEq(args.length, 1);
     DeckpadServerTests.run(args.get(0), 32417, 32418);
     print("PASS: deckpad pairing, encrypted attach, enumeration, reports, latency, outputs, reconnection and forgetting over localhost");

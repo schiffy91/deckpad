@@ -1,4 +1,6 @@
-import Library.Crypto;
+import Library.Core.Bytes.Base64;
+import Library.Crypto.Keys;
+import Library.Crypto.Primitives.SystemRandom;
 import Library.System.FileSystem;
 import Library.Net.HTTP;
 import Library.Net.Sockets;
@@ -33,8 +35,7 @@ class ControlInterface implements IServiceTask {
         self.server = HTTPServer(port);
         self.server.timeoutSecs = 2;
         self.server.maxBodyBytes = 4096;
-        Sodium.require();
-        self.token = Base64.encode(Sodium.randomBytes(24), false).replace("+", "-").replace("/", "_");
+        self.token = Base64.encode(SystemRandom.bytes(24), false).replace("+", "-").replace("/", "_");
         if (!self.server.start()) { throw f"Cannot listen for control requests on port {port}"; }
         // The token appears once requests can be answered, so its presence
         // tells a client the service is up.
@@ -99,13 +100,13 @@ class ControlInterface implements IServiceTask {
     }
 
     public void watchIn(PollSet polls) {
-        if (self.server.fd >= 0) { polls.addReadable(self.server.fd); }
+        if (self.server.isListening()) { polls.addReadable(self.server.handle()); }
     }
 
     // Answer one waiting request. Requests are local and small, so serving
     // one inside a turn costs the controller nothing it would notice.
     public void step() {
-        if (self.server.fd < 0 || !PollSet.waitReadable(self.server.fd, 0)) { return; }
+        if (!self.server.isListening() || !PollSet.waitReadable(self.server.handle(), 0)) { return; }
         int connection = self.server.acceptConn();
         if (connection < 0) { return; }
         HTTPResponse response = HTTPResponse.error(400, "bad request\n");
