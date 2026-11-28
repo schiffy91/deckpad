@@ -1,6 +1,5 @@
 import Library.System.FileSystem;
 import Library.Hardware.HID;
-import Library.Core.Text.Strings;
 import ./DesktopInput.btrc;
 import ./PadSource.btrc;
 import ./PadState.btrc;

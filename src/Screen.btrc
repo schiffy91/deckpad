@@ -3,7 +3,6 @@ import Library.System.Terminal.Console;
 import Library.System.FileSystem;
 import Library.Net.Sockets;
 import Library.System.Process;
-import Library.Core.Text.Strings;
 
 // The Deck's own screen while it is a controller: black, at the lowest
 // brightness, so it neither glows in the player's hands nor takes a touch for
