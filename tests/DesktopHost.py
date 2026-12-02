@@ -29,8 +29,11 @@ def desktop_nodes():
     nodes = []
     mouse = keyboard = False
     for name in list_devices():
-        dev = InputDevice(name)
-        caps = dev.capabilities()
+        try:
+            dev = InputDevice(name)
+            caps = dev.capabilities()
+        except OSError:
+            continue
         rel = caps.get(E.EV_REL, [])
         keys = caps.get(E.EV_KEY, [])
         pointer = E.REL_X in rel and E.REL_WHEEL in rel and E.BTN_LEFT in keys
